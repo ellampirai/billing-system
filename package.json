@@ -1,0 +1,12 @@
+{
+  "name": "voxcheckout-backend",
+  "version": "1.0.0",
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node src/server.js",
+    "seed": "node src/seed.js",
+    "test": "node --test --no-warnings \"tests/*.test.js\""
+  },
+  "dependencies": { "cors": "^2.8.5", "express": "^4.19.2" }
+}
