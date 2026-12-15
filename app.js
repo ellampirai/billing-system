@@ -2,6 +2,8 @@ import express from 'express';
 import cors from 'cors';
 import { CartService } from './cartService.js';
 import { AppError } from './errors.js';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 /** Build the Express app around an open DB handle (kept separate so it is testable). */
 export function createApp(db, { corsOrigin = process.env.CORS_ORIGIN } = {}) {
@@ -20,6 +22,16 @@ export function createApp(db, { corsOrigin = process.env.CORS_ORIGIN } = {}) {
   app.delete('/api/cart/remove/:productId', wrap((req) => cart.removeItem(cid(req), req.params.productId)));
   app.delete('/api/cart/clear', wrap((req) => cart.clearCart(cid(req))));
   app.post('/api/cart/checkout', wrap((req) => cart.checkout(cid(req))));
+
+
+  const distPath = path.join(path.dirname(fileURLToPath(import.meta.url)), 'dist');
+  app.use(express.static(distPath));
+  app.use((req, res, next) => {
+    if (req.method === 'GET' && !req.path.startsWith('/api/') && req.path !== '/health') {
+      return res.sendFile(path.join(distPath, 'index.html'));
+    }
+    next();
+  });
 
   // eslint-disable-next-line no-unused-vars
   app.use((err, _req, res, _next) => {
